@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-beta.3 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-beta.4 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
@@ -53,3 +53,6 @@ Separate Kite sandbox host with demo credentials (public demo app), request-toke
 
 ## Beta 3 — margin preview and key fix
 Uses /margins/orders calculation endpoint to estimate margin and charges for current paper scenario. No production order write route. Corrects Windows async key restoration. Real credentials remain untested.
+
+## Beta 4 — CloudLink
+Self-hosted remote paper engine over SSH tunnel or trusted HTTPS. Persistent revision and command receipts, client recovery across restart, egress IP diagnostics, round-trip latency, read-only standby health; no automatic write retries or promotion. [Deployment guide](docs/CLOUDLINK.md). No server provisioned or live-order routing. Windows and VPS runtime pending.
