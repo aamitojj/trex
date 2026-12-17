@@ -1,10 +1,11 @@
 'use strict';
-const {app,BrowserWindow,ipcMain,session}=require('electron');
+const {app,BrowserWindow,ipcMain,session,shell,safeStorage}=require('electron');
 const {join}=require('node:path');
 const {readFileSync,writeFileSync,renameSync}=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {performance}=require('node:perf_hooks');
 const {plan,transition,initial}=require('./core.cjs');
+const {createClient,loginUrl,credential}=require('./kite-read.cjs');
 app.setName('TREX'); app.setPath('userData',join(app.getPath('appData'),'TREX'));
 if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   const file=join(app.getPath('userData'),'paper-session.json');let state;
@@ -14,10 +15,17 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   const win=new BrowserWindow({width:1360,height:900,minWidth:920,minHeight:660,backgroundColor:'#101114',icon:join(__dirname,'renderer','assets','trex.png'),title:'TREX • Trading workspace',webPreferences:{preload:join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
-  function handle(channel,fn){ipcMain.handle(channel,(event,arg)=>{if(event.sender!==win.webContents||event.senderFrame?.url!==url)throw Error('Unauthorized IPC');try{return {ok:true,data:fn(arg)}}catch(e){return {ok:false,error:String(e.message).slice(0,200)}}});}
+  function handle(channel,fn){ipcMain.handle(channel,async(event,arg)=>{if(event.sender!==win.webContents||event.senderFrame?.url!==url)throw Error('Unauthorized IPC');try{return {ok:true,data:await fn(arg)}}catch(e){return {ok:false,error:String(e.message).slice(0,200)}}});}
   handle('trex:state',()=>state);
   handle('trex:plan',input=>{const start=performance.now();const result=plan(input);return {...result,localMs:performance.now()-start}});
   handle('trex:act',action=>{const next=transition(state,action);writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600});renameSync(file+'.tmp',file);state=next;return state;});
+  const kite=createClient(),keyFile=join(app.getPath('userData'),'kite-key.enc');
+  const secure=async()=>process.platform==='win32'&&typeof safeStorage.isAsyncEncryptionAvailable==='function'&&await safeStorage.isAsyncEncryptionAvailable();
+  handle('trex:kite-key',async()=>{try{return await secure()?credential(await safeStorage.decryptStringAsync(readFileSync(keyFile))):''}catch{return ''}});
+  handle('trex:kite-login',async key=>{await shell.openExternal(loginUrl(key));return true});
+  handle('trex:kite-connect',async input=>{const p=await kite.connect(input);let remembered=false;try{if(input.remember===true&&await secure()){const encrypted=await safeStorage.encryptStringAsync(credential(input.key));writeFileSync(keyFile+'.tmp',encrypted,{mode:0o600});renameSync(keyFile+'.tmp',keyFile);remembered=true}}catch{}return {...p,remembered}});
+  handle('trex:kite-forget',()=>{require('node:fs').rmSync(keyFile,{force:true});return true});
+  handle('trex:kite-snapshot',()=>kite.snapshot());handle('trex:kite-quote',v=>kite.quote(v));handle('trex:kite-status',()=>kite.status());handle('trex:kite-disconnect',()=>kite.disconnect());
   win.loadFile(html);app.on('second-instance',()=>{if(win.isMinimized())win.restore();win.focus()});
 });
 app.on('window-all-closed',()=>app.quit());

@@ -1,3 +1,3 @@
 'use strict';
 const {contextBridge,ipcRenderer}=require('electron');
-contextBridge.exposeInMainWorld('trex',Object.freeze({state:()=>ipcRenderer.invoke('trex:state'),plan:input=>ipcRenderer.invoke('trex:plan',input),act:action=>ipcRenderer.invoke('trex:act',action)}));
+contextBridge.exposeInMainWorld('trex',Object.freeze({state:()=>ipcRenderer.invoke('trex:state'),plan:input=>ipcRenderer.invoke('trex:plan',input),act:action=>ipcRenderer.invoke('trex:act',action),kiteKey:(arg)=>ipcRenderer.invoke('trex:kite-key',arg),kiteLogin:(arg)=>ipcRenderer.invoke('trex:kite-login',arg),kiteConnect:(arg)=>ipcRenderer.invoke('trex:kite-connect',arg),kiteForget:(arg)=>ipcRenderer.invoke('trex:kite-forget',arg),kiteSnapshot:(arg)=>ipcRenderer.invoke('trex:kite-snapshot',arg),kiteQuote:(arg)=>ipcRenderer.invoke('trex:kite-quote',arg),kiteStatus:(arg)=>ipcRenderer.invoke('trex:kite-status',arg),kiteDisconnect:(arg)=>ipcRenderer.invoke('trex:kite-disconnect',arg)}));
