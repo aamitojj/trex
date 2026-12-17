@@ -12,6 +12,7 @@ const execution=createExecution({plan,transition,measure:()=>performance.now()})
 const {createClient,loginUrl,credential}=require('./kite-read.cjs');
 const {sandboxClient}=require('./sandbox.cjs');
 const {defaultClient}=require('./cloud-client.cjs');
+const {defaultTunnel}=require('./ssh-tunnel.cjs');
 const smoke=process.argv.includes('--trex-smoke');
 app.setName('TREX');app.setAppUserModelId('com.trex.terminal');app.setPath('userData',smoke?require('node:fs').mkdtempSync(join(require('node:os').tmpdir(),'trex-smoke-')):join(app.getPath('appData'),'TREX'));
 if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
@@ -47,6 +48,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   try{cloud=defaultClient({loadPending:()=>{try{const d=JSON.parse(readFileSync(receiptFile,'utf8'));if(d!==null&&(!d.id||!d.serverId||!d.url||!d.action||!Number.isSafeInteger(d.expiresAt)))throw Error('Invalid recovery file');return d}catch(e){if(e.code==='ENOENT')return null;throw e}},savePending:x=>{const fs=require('node:fs');const fd=fs.openSync(receiptFile+'.tmp','w',0o600);try{fs.writeFileSync(fd,JSON.stringify(x));fs.fsyncSync(fd)}finally{fs.closeSync(fd)}renameSync(receiptFile+'.tmp',receiptFile)}})}catch{cloud=null}
   const cl=()=>{if(!cloud)throw Error('CloudLink recovery file invalid; inspect before reconnecting');return cloud};
   handle('trex:cloud-config',x=>cl().configure(x));handle('trex:cloud-status',()=>cl().status());handle('trex:cloud-refresh',()=>cl().refresh());handle('trex:cloud-command',x=>cl().command(x));handle('trex:cloud-reconcile',()=>cl().reconcile());handle('trex:cloud-ip',()=>cl().checkIP());handle('trex:cloud-disconnect',()=>cl().disconnect());
+  const tunnel=defaultTunnel();handle('trex:tunnel-start',x=>tunnel.start(x));handle('trex:tunnel-stop',()=>tunnel.stop());handle('trex:tunnel-status',()=>tunnel.status());app.on('before-quit',()=>tunnel.stop());
   win.loadFile(html);app.on('second-instance',()=>{if(win.isMinimized())win.restore();win.focus()});
 });
 app.on('window-all-closed',()=>app.quit());

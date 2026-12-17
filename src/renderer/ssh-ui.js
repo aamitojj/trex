@@ -1,0 +1,6 @@
+'use strict';(()=>{const $=id=>document.getElementById(id),api=window.trex;let busy=false;
+async function ask(m,x){const r=await api[m](x);if(!r.ok)throw Error(r.error);return r.data}
+function show(x){$('sshState').textContent=x.state+(x.retries?' · attempts '+x.retries:'')+(x.lastError?' · '+x.lastError:'')}
+async function status(){if(busy||document.hidden)return;try{show(await ask('tunnelStatus'))}catch{}}
+async function run(fn){if(busy)return;busy=true;$('sshStart').disabled=$('sshStop').disabled=true;try{show(await fn())}catch(e){$('sshState').textContent=e.message}finally{busy=false;$('sshStart').disabled=$('sshStop').disabled=false}}
+$('sshStart').onclick=()=>run(async()=>{const x={host:$('sshHost').value.trim(),user:$('sshUser').value.trim(),port:$('sshPort').valueAsNumber,localPort:$('sshLocal').valueAsNumber,remotePort:$('sshRemote').valueAsNumber,auto:$('sshAuto').checked};const s=await ask('tunnelStart',x);if(s.localURL)$('clUrl').value=s.localURL;return s});$('sshStop').onclick=()=>run(()=>ask('tunnelStop'));const timer=setInterval(status,1500);window.addEventListener('pagehide',()=>clearInterval(timer));status()})();
