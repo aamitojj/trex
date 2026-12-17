@@ -10,7 +10,8 @@ const {makeAI,request}=require('./intelligence.cjs');
 const {makeTomorrow}=require('./tomorrow.cjs');
 const execution=createExecution({plan,transition,measure:()=>performance.now()});
 const {createClient,loginUrl,credential}=require('./kite-read.cjs');
-app.setName('TREX'); app.setPath('userData',join(app.getPath('appData'),'TREX'));
+const smoke=process.argv.includes('--trex-smoke');
+app.setName('TREX');app.setAppUserModelId('com.trex.terminal');app.setPath('userData',smoke?require('node:fs').mkdtempSync(join(require('node:os').tmpdir(),'trex-smoke-')):join(app.getPath('appData'),'TREX'));
 if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   const file=join(app.getPath('userData'),'paper-session.json');let state;
   try{state=JSON.parse(readFileSync(file,'utf8'));if(state.version!==1||!Array.isArray(state.journal)||!Array.isArray(state.watch)||!Array.isArray(state.log)||!Number.isSafeInteger(state.realized)||!Number.isSafeInteger(state.capital)||!Number.isSafeInteger(state.dailyRisk)||typeof state.halted!=='boolean')throw Error('Session corrupt');}
@@ -23,7 +24,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   function handle(channel,fn){ipcMain.handle(channel,async(event,arg)=>{if(event.sender!==win.webContents||event.senderFrame?.url!==url)throw Error('Unauthorized IPC');try{return {ok:true,data:await fn(arg)}}catch(e){return {ok:false,error:String(e.message).slice(0,200)}}});}
   handle('trex:state',()=>state);
   handle('trex:plan',input=>{const start=performance.now();const result=plan(input);return {...result,localMs:performance.now()-start}});
-  handle('trex:act',action=>{const next=execution.apply(state,action);writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600});renameSync(file+'.tmp',file);state=next;return state;});
+  handle('trex:act',action=>{const next=execution.apply(state,action);if(next===state)return state;writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600});renameSync(file+'.tmp',file);state=next;return state;});
   const kite=createClient(),keyFile=join(app.getPath('userData'),'kite-key.enc');
   const secure=async()=>process.platform==='win32'&&typeof safeStorage.isAsyncEncryptionAvailable==='function'&&await safeStorage.isAsyncEncryptionAvailable();
   handle('trex:kite-key',async()=>{try{return await secure()?credential(await safeStorage.decryptStringAsync(readFileSync(keyFile))):''}catch{return ''}});
@@ -36,6 +37,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   handle('trex:tomorrow-evaluate',x=>tomorrow.evaluate(x,state));
   handle('trex:tomorrow-save',x=>{const d=tomorrow.evaluate(x,state);writeFileSync(draftFile+'.tmp',JSON.stringify(x),{mode:0o600});renameSync(draftFile+'.tmp',draftFile);return d});
   handle('trex:tomorrow-load',()=>{try{const x=JSON.parse(readFileSync(draftFile,'utf8'));if(!x||!Array.isArray(x.candidates)||x.candidates.length>20)throw Error('Invalid draft');return x}catch(e){if(e.code==='ENOENT')return null;throw Error('Saved draft could not be read')}});
+  if(smoke){const watchdog=setTimeout(()=>app.exit(2),30000);let failed=false;win.webContents.on('render-process-gone',()=>app.exit(3));win.webContents.on('console-message',(_e,details)=>{if(details?.level==='error'||details===3)failed=true});win.webContents.once('did-finish-load',async()=>{try{const ok=await win.webContents.executeJavaScript("(async()=>{const r=await window.trex.state();const p=await window.trex.plan({symbol:'DEMO',side:'BUY',entry:50,stop:49.95,target:50.2,tick:.05,capital:100000,risk:500,goal:1000,cost:.02});return r.ok&&p.ok&&p.data.qty===1999&&!!document.getElementById('learn')&&!!window.TrexMarket&&!!window.TrexLearn})()");clearTimeout(watchdog);app.exit(ok&&!failed?0:4)}catch{app.exit(5)}})}
   win.loadFile(html);app.on('second-instance',()=>{if(win.isMinimized())win.restore();win.focus()});
 });
 app.on('window-all-closed',()=>app.quit());

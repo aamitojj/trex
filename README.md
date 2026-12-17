@@ -1,8 +1,8 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-alpha.8 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-beta.1 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
-Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
+Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
 
 ## Available
 Deterministic integer-paise planner, cost-adjusted sizing with no leverage assumed, session capital/risk checks, single simulated position, manually supplied ticks and exits, loss halt, watchlist, session journal, local persistence, simple red/dark desktop UI. Simulation ignores liquidity and assumes fills at manually supplied prices. Risk thresholds are not guaranteed losses; gaps may exceed them. A halted session cannot be reset through the current UI.
@@ -41,3 +41,6 @@ Tomorrow compares up to 20 manually supplied candidate scenarios, using current 
 
 ## Alpha 8 — TREX Learn
 Long-only SMA crossover backtest on imported or synthetic history; next-bar entry, stop-first ambiguity, costs/slippage, equity and drawdown, recent candle metrics and paper-journal review. No liquidity simulation or trading forecast.
+
+## Beta 1 — performance and release gate
+Use Node 24: npm install, npm run check, npm run bench, npm run dist:win. Windows x64 NSIS installer and portable ZIP configured; unsigned. Tests, benchmark, isolated packaged smoke and SHA256 checksums are required before publication. No installed runtime or real-account verification in source-only development. Build does not enable production trading. See docs/RELEASE-GATE.md.

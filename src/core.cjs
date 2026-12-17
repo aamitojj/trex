@@ -15,7 +15,7 @@ function plan(input) {
 }
 function transition(state,action,now=Date.now()){
   if(!state||state.version!==1||!action||typeof action.type!=='string')throw Error('Invalid session');
-  const s=JSON.parse(JSON.stringify(state));const log=(message)=>{s.log.unshift({at:now,message});s.log=s.log.slice(0,100)};
+  const s={...state,position:state.position?{...state.position}:null,journal:state.journal.slice(),watch:state.watch.slice(),log:state.log.slice()};const log=(message)=>{s.log.unshift({at:now,message});s.log=s.log.slice(0,100)};
   const exit=(price,why)=>{const p=s.position;const net=(p.side==='BUY'?1:-1)*(price-p.entry)*p.qty-p.cost*p.qty;s.realized+=net;s.journal.unshift({symbol:p.symbol,side:p.side,qty:p.qty,entry:p.entry,exit:price,net,why,at:now});s.position=null;log('Paper position closed: '+why);if(s.realized<=-s.dailyRisk)s.halted=true};
   if(action.type==='kill'){s.halted=true;log('New entries halted; exits remain available.');}
   else if(action.type==='configure'){if(s.position||s.journal.length||s.halted)throw Error('Session already started.');const p=plan(action.input);s.dailyRisk=p.risk;s.capital=p.capital;log('Session limits configured.');}

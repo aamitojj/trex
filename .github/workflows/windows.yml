@@ -1,0 +1,74 @@
+name: TREX Windows verification and prerelease
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trex-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run check
+      - run: npm run bench
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - name: Package unsigned Windows installer and ZIP
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Smoke test packaged desktop app
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'dist/win-unpacked/TREX.exe'
+          if (!(Test-Path $exe)) { throw 'Packaged executable not found' }
+          $p = Start-Process -FilePath $exe -ArgumentList '--trex-smoke' -PassThru
+          if (!$p.WaitForExit(45000)) { Stop-Process -Id $p.Id -Force; throw 'Smoke test timed out' }
+          if ($p.ExitCode -ne 0) { throw "Smoke test exit $($p.ExitCode)" }
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe','.zip' }
+          if (@($files).Count -lt 2) { throw 'Missing installer or ZIP' }
+          $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TREX-Windows-x64
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            package-lock.json
+          if-no-files-found: error
+      - name: Publish test-gated prerelease
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = node -p "require('./package.json').version"
+          $tag = "v$version"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host "Existing release retained; use a new version for a new release."; exit 0 }
+          $assets = Get-ChildItem dist -File | Where-Object { $_.Extension -in '.exe','.zip' -or $_.Name -eq 'SHA256SUMS.txt' } | ForEach-Object FullName
+          gh release create $tag @assets --target "${{ github.sha }}" --title "TREX $tag (paper beta)" --prerelease --notes "Unsigned Windows x64 installer and portable ZIP. Real-money order submission disabled. Automated tests and packaged smoke test passed; broker/AI credentials and manual Windows acceptance are not tested."
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
