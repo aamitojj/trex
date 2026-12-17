@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-alpha.4 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-alpha.5 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
@@ -31,3 +31,6 @@ Native canvas OHLC candlesticks, optional volume and SMA20, Wilder RSI14, candle
 
 ## Alpha 4 — TREX Connect
 Read-only personal Kite login using existing access token or request-token exchange. The API secret and access token are never persisted. Windows OS-encrypted API key storage is optional and fails closed. Account snapshots (funds, positions, orders) and manually refreshed equity quotes, timeout, throttle, session expiry, 429 backoff. No live order write methods, automatic feed, or quote-to-order integration. Real broker authentication and Windows runtime remain untested. Documentation: https://kite.trade/docs/connect/v3/user/ and https://kite.trade/docs/connect/v3/exceptions/ .
+
+## Alpha 5 — TREX Execute (paper)
+Persistent single-position order lifecycle, simulated limit entries triggered by manually supplied quotes, cancel, kill, existing protective exits, request-ID deduplication, ledger consistency checks and local transition p50/p95/p99 (last 256 samples). No broker order submissions, partial fills, liquidity modelling, margin API check, streaming feed or live reconciliation. Broker acknowledgement and execution are distinct: https://kite.trade/docs/connect/v3/orders/ . Mock engine checks ran; Electron and Windows tests pending.
