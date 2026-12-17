@@ -1,0 +1,12 @@
+'use strict';
+function decodeLtp(data){const v=new DataView(data);if(v.byteLength===1)return [];if(v.byteLength<2||v.byteLength>65536)throw Error('Invalid frame');const count=v.getUint16(0);if(count>3000)throw Error('Too many packets');let off=2;const out=[];for(let i=0;i<count;i++){if(off+2>v.byteLength)throw Error('Truncated frame');const len=v.getUint16(off);off+=2;if(len<8||off+len>v.byteLength)throw Error('Invalid packet length');const token=v.getUint32(off);if(len===8&&token>0&&[1,4].includes(token&255)){const price=v.getInt32(off+4)/100;if(price>0)out.push({token,price})}off+=len}if(off!==v.byteLength)throw Error('Unexpected frame data');return out}
+function makeStream({socketFactory,clock=Date.now}){
+ let ws=null,token=null,symbol='',last=null,status='Stopped',generation=0,started=0;
+ function snapshot(){const age=last?Math.max(0,clock()-last.received):null;return {status,symbol,quote:last?{...last,age,stale:age>5000}:null}}
+ function stop(){generation++;const s=ws;ws=null;last=null;token=null;symbol='';status='Stopped';if(s)try{s.close()}catch{}return snapshot()}
+ function start({key,access,instrument,symbol:label}){if(!Number.isInteger(instrument)||instrument<=0||![1,4].includes(instrument&255))throw Error('Only NSE/BSE equity instrument tokens supported');stop();token=instrument;symbol=label;const g=++generation;status='Connecting';started=clock();
+  try{ws=socketFactory('wss://ws.kite.trade/?api_key='+encodeURIComponent(key)+'&access_token='+encodeURIComponent(access));ws.binaryType='arraybuffer';const s=ws;s.addEventListener('open',()=>{if(g!==generation)return;try{s.send(JSON.stringify({a:'subscribe',v:[token]}));s.send(JSON.stringify({a:'mode',v:['ltp',[token]]}));status='Subscribed; awaiting ticks'}catch{status='Subscription failed';try{s.close()}catch{}}});s.addEventListener('message',ev=>{if(g!==generation||typeof ev.data==='string')return;try{for(const q of decodeLtp(ev.data))if(q.token===token){last={price:q.price,received:clock()};status='Receiving ticks'}}catch{status='Malformed frame ignored'}});s.addEventListener('error',()=>{if(g===generation){status='Socket error; reconnect manually';last=null;try{s.close()}catch{}}});s.addEventListener('close',()=>{if(g===generation){ws=null;last=null;status='Disconnected; reconnect manually'}})}catch{stop();throw Error('Unable to start stream')}return snapshot()
+ }
+ return {start,stop,status:()=>{if(ws&&status==='Connecting'&&clock()-started>15000){stop();status='Connection timed out; retry manually'}return snapshot()}};
+}
+module.exports={decodeLtp,makeStream};

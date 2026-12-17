@@ -44,3 +44,6 @@ Long-only SMA crossover backtest on imported or synthetic history; next-bar entr
 
 ## Beta 1 — performance and release gate
 Use Node 24: npm install, npm run check, npm run bench, npm run dist:win. Windows x64 NSIS installer and portable ZIP configured; unsigned. Tests, benchmark, isolated packaged smoke and SHA256 checksums are required before publication. No installed runtime or real-account verification in source-only development. Build does not enable production trading. See docs/RELEASE-GATE.md.
+
+## Read-only market feed
+Kite LTP WebSocket subscribes to the last verified NSE/BSE equity quote token. Bounded binary parser, receipt-age stale label, manual reconnect. No order routes, no automatic trading, and no claim that a recent receipt proves exchange freshness. Actual feed requires account entitlement and testing. https://kite.trade/docs/connect/v3/websocket/ .
