@@ -1,3 +1,24 @@
-# TREX
+# TREX | Intelligent Trading Terminal
+Original standalone rebuild. Alpha 0.1.0-alpha.1 is an offline **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
-Standalone AI trading terminal derived from JIVTrade. Migration in progress; not yet validated for live trading. Paper trading is the default. Never commit broker or AI credentials.
+## Run
+Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. No live API calls, real quotes or credentials are implemented.
+
+## Available
+Deterministic integer-paise planner, cost-adjusted sizing with no leverage assumed, session capital/risk checks, single simulated position, manually supplied ticks and exits, loss halt, watchlist, session journal, local persistence, simple red/dark desktop UI. Simulation ignores liquidity and assumes fills at manually supplied prices. Risk thresholds are not guaranteed losses; gaps may exceed them. A halted session cannot be reset through the current UI.
+
+## Roadmap
+- Licensed market data and read-only broker connection, then tested and explicitly enabled order routing.
+- Pre-open and next-day planning, session calendar, charts, stock research, historical replay, realistic paper execution.
+- Separate research process (Firecrawl), provider failover and token accounting, local models, source attribution.
+- Persistent event journal, reconciliation, idempotency, multi-position risk, verified quote age, authenticated credentials and protected exits.
+- Dependency lockfile, CI, security review, benchmark p50/p95/p99, signed Windows installer and portable build.
+
+## Design references
+- https://kite.trade/docs/connect/v3/orders/ (acknowledgement not a fill)
+- https://kite.trade/docs/connect/v3/websocket/ (market and order events)
+- https://kite.trade/docs/connect/v3/exceptions/ (broker rate limits and failures)
+- https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip (static IP requirements)
+- https://www.electronjs.org/docs/latest/tutorial/security/ (isolated renderer, sandbox and restrictive CSP)
+- https://releases.electronjs.org/release/v45.8.0 (runtime version)
+No guaranteed returns or broker execution latency. Do not use for live trading.

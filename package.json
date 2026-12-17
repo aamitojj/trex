@@ -1,0 +1,15 @@
+{
+  "name": "trex-terminal",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "TREX paper-first trading terminal",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/core.test.cjs",
+    "check": "node --check src/main.cjs && node --check src/preload.cjs && node --check src/renderer/app.js && npm test"
+  },
+  "devDependencies": {
+    "electron": "45.8.0"
+  }
+}
