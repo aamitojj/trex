@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-beta.2 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-beta.3 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
@@ -50,3 +50,6 @@ Kite LTP WebSocket subscribes to the last verified NSE/BSE equity quote token. B
 
 ## Beta 2 — broker sandbox
 Separate Kite sandbox host with demo credentials (public demo app), request-token login, manual limit orders, explicit order refresh and cancellation of TREX-tagged open demo orders. Acknowledgement is not a fill; refresh after any submission. No production order writes. Actual sandbox login and real account tests pending. https://kite.trade/docs/connect/v3/sandbox/ .
+
+## Beta 3 — margin preview and key fix
+Uses /margins/orders calculation endpoint to estimate margin and charges for current paper scenario. No production order write route. Corrects Windows async key restoration. Real credentials remain untested.
