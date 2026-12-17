@@ -10,6 +10,7 @@ const {makeAI,request}=require('./intelligence.cjs');
 const {makeTomorrow}=require('./tomorrow.cjs');
 const execution=createExecution({plan,transition,measure:()=>performance.now()});
 const {createClient,loginUrl,credential}=require('./kite-read.cjs');
+const {sandboxClient}=require('./sandbox.cjs');
 const smoke=process.argv.includes('--trex-smoke');
 app.setName('TREX');app.setAppUserModelId('com.trex.terminal');app.setPath('userData',smoke?require('node:fs').mkdtempSync(join(require('node:os').tmpdir(),'trex-smoke-')):join(app.getPath('appData'),'TREX'));
 if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
@@ -39,6 +40,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   handle('trex:tomorrow-load',()=>{try{const x=JSON.parse(readFileSync(draftFile,'utf8'));if(!x||!Array.isArray(x.candidates)||x.candidates.length>20)throw Error('Invalid draft');return x}catch(e){if(e.code==='ENOENT')return null;throw Error('Saved draft could not be read')}});
   if(smoke){const watchdog=setTimeout(()=>app.exit(2),30000);let failed=false;win.webContents.on('render-process-gone',()=>app.exit(3));win.webContents.on('console-message',(_e,details)=>{if(details?.level==='error'||details===3)failed=true});win.webContents.once('did-finish-load',async()=>{try{const ok=await win.webContents.executeJavaScript("(async()=>{const r=await window.trex.state();const p=await window.trex.plan({symbol:'DEMO',side:'BUY',entry:50,stop:49.95,target:50.2,tick:.05,capital:100000,risk:500,goal:1000,cost:.02});return r.ok&&p.ok&&p.data.qty===1999&&!!document.getElementById('learn')&&!!window.TrexMarket&&!!window.TrexLearn})()");clearTimeout(watchdog);app.exit(ok&&!failed?0:4)}catch{app.exit(5)}})}
   handle('trex:stream-start',()=>kite.streamStart());handle('trex:stream-stop',()=>kite.streamStop());handle('trex:stream-status',()=>kite.streamStatus());app.on('before-quit',()=>kite.streamStop());
+  const sandbox=sandboxClient();handle('trex:sandbox-login',async()=>{await shell.openExternal('https://sandbox.kite.trade/connect/login?api_key=sandboxdemo');return true});handle('trex:sandbox-connect',x=>sandbox.connect(x));handle('trex:sandbox-status',()=>sandbox.status());handle('trex:sandbox-list',()=>sandbox.list());handle('trex:sandbox-place',x=>sandbox.place(x));handle('trex:sandbox-cancel',id=>sandbox.cancel(id));handle('trex:sandbox-disconnect',()=>sandbox.disconnect());
   win.loadFile(html);app.on('second-instance',()=>{if(win.isMinimized())win.restore();win.focus()});
 });
 app.on('window-all-closed',()=>app.quit());
