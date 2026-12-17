@@ -5,3 +5,5 @@
 .execution-panel{margin-bottom:14px}.execution-panel #pendingPrice{max-width:240px}.execution-panel pre{max-height:200px}.execution-panel .readout{margin-top:14px}
 
 .new-panel{margin-bottom:14px}.new-panel textarea{display:block;width:100%;margin:5px 0 12px;background:#0e1014;color:var(--text);border:1px solid #454a56;border-radius:6px;padding:10px;font:inherit;resize:vertical}.new-panel pre{max-height:320px}.new-panel .toggle{display:flex;gap:8px;align-items:center;margin:8px 0}.new-panel #tomDate{max-width:240px}.new-panel #tomPick{margin-bottom:12px}
+
+#learnEquity{width:100%;height:130px;background:#101216;border:1px solid #353842;border-radius:7px}
