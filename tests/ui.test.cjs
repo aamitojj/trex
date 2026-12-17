@@ -1,0 +1,6 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readFileSync,existsSync}=require('node:fs');const {join}=require('node:path');
+const base=join(__dirname,'../src/renderer');const html=readFileSync(join(base,'index.html'),'utf8');const js=readFileSync(join(base,'app.js'),'utf8');
+test('every renderer ID is unique and JS references exist',()=>{const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);for(const m of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);for(const id of ['entry','stop','target','tick','goal','cost'])assert.ok(ids.includes(id),id)});
+test('all local icons and navigation targets exist',()=>{for(const m of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g))assert.ok(existsSync(join(base,m[1])),m[1]);for(const m of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes('id="'+m[1]+'"'),m[1]);assert.ok(html.includes("img-src 'self'"));assert.ok(!html.includes('https://'))});
+test('paper safety notice and controls are retained',()=>{for(const id of ['kill','configure','open','tickBtn','close','planForm'])assert.ok(html.includes('id="'+id+'"'));assert.ok(html.includes('NO LIVE ORDERS'));assert.ok(html.includes('id="open" disabled'))});

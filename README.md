@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-alpha.1 is an offline **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-alpha.2 is an offline **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. No live API calls, real quotes or credentials are implemented.
@@ -22,3 +22,6 @@ Deterministic integer-paise planner, cost-adjusted sizing with no leverage assum
 - https://www.electronjs.org/docs/latest/tutorial/security/ (isolated renderer, sandbox and restrictive CSP)
 - https://releases.electronjs.org/release/v45.8.0 (runtime version)
 No guaranteed returns or broker execution latency. Do not use for live trading.
+
+## Alpha 2 visual identity
+Custom bevelled metallic red/silver SVG icon family, original TX artwork cropped as a local window icon, angular vector wordmark, local Bahnschrift/Segoe UI typography, simplified three-step workspace and collapsible session settings. No icon libraries, web fonts, animations, or external asset downloads. Extra icons for future modules are assets only. Windows installer icon and runtime validation remain pending.

@@ -11,7 +11,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   try{state=JSON.parse(readFileSync(file,'utf8'));if(state.version!==1||!Array.isArray(state.journal)||!Array.isArray(state.watch)||!Array.isArray(state.log)||!Number.isSafeInteger(state.realized)||!Number.isSafeInteger(state.capital)||!Number.isSafeInteger(state.dailyRisk)||typeof state.halted!=='boolean')throw Error('Session corrupt');}
   catch(e){if(e.code==='ENOENT')state=initial();else{state=initial();state.halted=true;state.log=[{at:Date.now(),message:'Stored session could not be loaded. Entries disabled.'}];}}
   const html=join(__dirname,'renderer','index.html'),url=pathToFileURL(html).href;
-  const win=new BrowserWindow({width:1360,height:900,minWidth:920,minHeight:660,backgroundColor:'#101114',title:'TREX • Trading workspace',webPreferences:{preload:join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
+  const win=new BrowserWindow({width:1360,height:900,minWidth:920,minHeight:660,backgroundColor:'#101114',icon:join(__dirname,'renderer','assets','trex.png'),title:'TREX • Trading workspace',webPreferences:{preload:join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
   function handle(channel,fn){ipcMain.handle(channel,(event,arg)=>{if(event.sender!==win.webContents||event.senderFrame?.url!==url)throw Error('Unauthorized IPC');try{return {ok:true,data:fn(arg)}}catch(e){return {ok:false,error:String(e.message).slice(0,200)}}});}
