@@ -1,0 +1,8 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');const M=require('../src/renderer/market-core.js');
+const csv="timestamp,open,high,low,close,volume\n2025-01-02,10,12,9,11,50\n2025-01-03,11,12,10,12,60";
+test('CSV and Kite JSON import preserve ordered OHLCV',()=>{const r=M.parse(csv,'csv');a.equal(r.length,2);a.equal(r[1].c,12);a.equal(M.parse(JSON.stringify({data:{candles:[['2025-01-02',10,12,9,11,50],['2025-01-03',11,12,10,12,60]]}}),'json')[1].v,60)});
+test('reject invalid chronology, ranges, dates, missing data and file size',()=>{for(const x of [csv.replace('2025-01-03','2025-01-02'),csv.replace('10,12,9,11','10,8,9,11'),csv.replace('2025-01-02','2025-02-30'),csv.replace(',50',','),csv.replace(',60',',-1')])a.throws(()=>M.parse(x,'csv'));a.throws(()=>M.parse('x'.repeat(2000001),'csv'));a.throws(()=>M.normalize([['2025-01-02T09:15:00',10,12,9,11,50],['2025-01-03',11,12,10,12,60]]))});
+test('indicators use past candles only and handle flat data',()=>{const r=M.demo(),s=M.indicators(r),p=M.indicators(r.slice(0,40));a.deepEqual(s.sma.slice(0,40),p.sma);a.deepEqual(s.rsi.slice(0,40),p.rsi);a.equal(s.sma[18],null);a.equal(s.rsi[13],null);a.ok(s.rsi[14]>=0&&s.rsi[14]<=100);a.equal(M.indicators(r.map(x=>({...x,c:50}))).rsi[14],50)});
+test('replay has no look-ahead and bounds visible range',()=>{const r=M.demo();a.deepEqual(M.sliceVisible(r,0,60).rows,[r[0]]);a.equal(M.sliceVisible(r,90,30).from,61);a.equal(M.sliceVisible(r,90,30).rows.at(-1),r[90]);a.throws(()=>M.sliceVisible(r,r.length,30));a.throws(()=>M.sliceVisible(r,1,501))});
+test('synthetic demo is deterministic and separately generated',()=>{const a1=M.demo(),a2=M.demo();a.deepEqual(a1,a2);a.notEqual(a1,a2)});

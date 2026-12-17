@@ -1,8 +1,8 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-alpha.2 is an offline **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-alpha.3 is an offline **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
-Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. No live API calls, real quotes or credentials are implemented.
+Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. No live API calls, streaming quotes or credentials are implemented. Historical files can be imported locally.
 
 ## Available
 Deterministic integer-paise planner, cost-adjusted sizing with no leverage assumed, session capital/risk checks, single simulated position, manually supplied ticks and exits, loss halt, watchlist, session journal, local persistence, simple red/dark desktop UI. Simulation ignores liquidity and assumes fills at manually supplied prices. Risk thresholds are not guaranteed losses; gaps may exceed them. A halted session cannot be reset through the current UI.
@@ -25,3 +25,6 @@ No guaranteed returns or broker execution latency. Do not use for live trading.
 
 ## Alpha 2 visual identity
 Custom bevelled metallic red/silver SVG icon family, original TX artwork cropped as a local window icon, angular vector wordmark, local Bahnschrift/Segoe UI typography, simplified three-step workspace and collapsible session settings. No icon libraries, web fonts, animations, or external asset downloads. Extra icons for future modules are assets only. Windows installer icon and runtime validation remain pending.
+
+## Alpha 3 — market lab
+Native canvas OHLC candlesticks, optional volume and SMA20, Wilder RSI14, candle inspection, 30–240 candle viewport, deterministic synthetic dataset, strict local CSV/Kite-style JSON import and chronological replay (start, previous, next, play/pause, speed and scrub). ISO timestamps shown in India time. Imported files are unverified and kept in renderer memory only. The market lab is view-only and cannot submit paper or live orders. Broker authentication, market WebSocket, licensed live feed, order routing and Windows packaging remain pending. Reference: https://kite.trade/docs/connect/v3/historical/ . No chart libraries or network calls added.
