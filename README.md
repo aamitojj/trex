@@ -59,3 +59,6 @@ Self-hosted remote paper engine over SSH tunnel or trusted HTTPS. Persistent rev
 
 ## Beta 5 — Managed SSH transport
 Optional system OpenSSH tunnel with strict host-key checking, bounded reconnect, loopback binding, explicit health checks, and improved receipt-expiry race handling. No auto-retry of remote commands. HTTP auth and route regression tests added. No real VPS deployment or production order routes.
+
+## Beta 6 — optional personal-server live order routing
+Experimental, disabled-by-default live NSE/BSE MIS limit order module. Direct IPv4 broker requests originate on the user-controlled primary server. Separate authorization, explicit per-order confirmation, margin and account rechecks, gross notional/count caps, durable unique tags, unknown-result fencing, manual reconciliation and cancellation. No automatic protective exits, autonomous trading, or automatic failover. No live broker credentials used in development; deployment and live acceptance pending. See docs/CLOUDLINK.md.

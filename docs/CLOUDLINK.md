@@ -24,3 +24,17 @@ State, revision and receipts are in one atomically replaced ledger.json (Linux f
 
 ## Managed tunnel in TREX
 After verifying the SSH host fingerprint and setting up key/agent authentication outside TREX, open CloudLink → Managed SSH tunnel. Enter hostname/IPv4, SSH user and ports (22, 18787, 8787 defaults). Start tunnel, then apply the same server ID/token in connection settings. The tunnel uses strict host-key checking, loopback-only forwarding, batch mode, keepalive and bounded reconnect. Process-active status does not prove the port or server is healthy; refresh CloudLink. Host-key/auth/local-port errors stop retries. No passwords or private keys are stored. OpenSSH must be installed at the system path. If using non-default key files, load them in the SSH agent before use. The manual SSH command remains supported.
+
+## Experimental live order module (disabled by default)
+This is personal self-hosted manual order routing, not an automatic strategy or a service for others. Confirm Kite eligibility, static IPv4 registration, and broker permissions before enabling. Do not enable before independent review and demo/acceptance testing. Uses direct IPv4 TLS for broker and egress checks; an IP check cannot establish broker acceptance. In the root-only server environment, additionally set:
+```
+TREX_LIVE_ENABLE=YES_I_ACCEPT_LIVE_ORDERS
+TREX_LIVE_TOKEN=<separate 64 hex random token>
+TREX_KITE_KEY=<your key>
+TREX_KITE_ACCESS=<current access token from official login>
+TREX_KITE_ACCOUNT=<your broker client ID>
+TREX_LIVE_MAX_ORDER=<maximum rupee notional per order>
+TREX_LIVE_MAX_DAY=<maximum gross submitted rupee notional per day>
+TREX_LIVE_MAX_COUNT=<maximum orders per day, 1–100>
+```
+Do not share credentials in chat or commit them. Restart service after rotating the short-lived access token. Only NSE/BSE MIS DAY LIMIT, manual exact confirmation, separate live token, account and margin revalidation, 60-second preview, persistent unique tag and unresolved-submission fence. No automatic exits, no automatic retry, no leverage sizing or guaranteed loss limit. Gross submission caps are not loss limits; manage positions and stop orders in official Kite, including when TREX is disconnected. Halt blocks new orders, not existing orders or positions. Cancellation only for reconciled open TREX-tagged orders. Unresolved requests may require manual broker support and offline ledger recovery; never delete ledger to bypass the fence. No automatic failover. Broker timestamps, holidays, intraday cutoff and partial fills are not automatically managed. Live server never delegates order decisions to AI. Use the separate live section in TREX after connecting the verified primary. Do not expose the server directly to public internet.

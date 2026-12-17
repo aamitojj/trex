@@ -49,6 +49,7 @@ if(!app.requestSingleInstanceLock()) app.quit(); else app.whenReady().then(()=>{
   const cl=()=>{if(!cloud)throw Error('CloudLink recovery file invalid; inspect before reconnecting');return cloud};
   handle('trex:cloud-config',x=>cl().configure(x));handle('trex:cloud-status',()=>cl().status());handle('trex:cloud-refresh',()=>cl().refresh());handle('trex:cloud-command',x=>cl().command(x));handle('trex:cloud-reconcile',()=>cl().reconcile());handle('trex:cloud-ip',()=>cl().checkIP());handle('trex:cloud-disconnect',()=>cl().disconnect());
   const tunnel=defaultTunnel();handle('trex:tunnel-start',x=>tunnel.start(x));handle('trex:tunnel-stop',()=>tunnel.stop());handle('trex:tunnel-status',()=>tunnel.status());app.on('before-quit',()=>tunnel.stop());
+  handle('trex:cloud-live',x=>cl().live(x));
   win.loadFile(html);app.on('second-instance',()=>{if(win.isMinimized())win.restore();win.focus()});
 });
 app.on('window-all-closed',()=>app.quit());
