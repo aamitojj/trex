@@ -9,7 +9,8 @@
     "test": "node --test tests/*.test.cjs",
     "check": "node scripts/check.cjs && npm test",
     "bench": "node scripts/bench.cjs",
-    "dist:win": "node scripts/icon.cjs && electron-builder --win nsis zip --x64 --publish never"
+    "dist:win": "node scripts/icon.cjs && electron-builder --win nsis zip --x64 --publish never",
+    "cloud:server": "node cloud/server.cjs"
   },
   "devDependencies": {
     "electron": "45.8.1",

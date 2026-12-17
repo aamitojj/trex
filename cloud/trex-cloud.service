@@ -1,0 +1,27 @@
+[Unit]
+Description=TREX personal remote paper engine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trex
+Group=trex
+WorkingDirectory=/opt/trex
+EnvironmentFile=/etc/trex/cloud.env
+ExecStart=/usr/bin/node /opt/trex/cloud/server.cjs
+Restart=on-failure
+RestartSec=5
+StateDirectory=trex
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/trex
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

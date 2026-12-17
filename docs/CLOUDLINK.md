@@ -1,0 +1,23 @@
+# TREX CloudLink — personal server
+This is a single-owner remote paper engine. It does not send orders to a broker and has no broker credentials. Do not use a shared/public proxy or sell access. Confirm your own eligibility and registered static IP with Zerodha before future live integration.
+
+## Linux VPS (Ubuntu/Debian, AMD64 or ARM64)
+Use an existing server that you own/control, Node.js 24, a reserved public IP, and SSH key access. No cloud resources are created by TREX.
+1. Copy the repository into /opt/trex using your normal SSH administration workflow. Install Node 24 yourself from a trusted distribution. No npm dependencies are needed for the server.
+2. Create a dedicated system user: `sudo useradd --system --home /var/lib/trex --shell /usr/sbin/nologin trex`. Ensure /opt/trex is readable by trex, not writable by it.
+3. Create /etc/trex (root only) and /etc/trex/cloud.env (root, chmod 600). Generate two random values locally: `openssl rand -hex 32` (token) and `openssl rand -hex 16` (server ID). Do not share or commit them. Set:
+```
+TREX_CLOUD_TOKEN=YOUR_64_HEX_TOKEN
+TREX_SERVER_ID=YOUR_SERVER_ID
+TREX_ROLE=primary
+TREX_PORT=8787
+TREX_DATA_DIR=/var/lib/trex
+TREX_EXPECTED_IP=YOUR_RESERVED_IP
+```
+4. Copy cloud/trex-cloud.service to /etc/systemd/system/trex-cloud.service. Run `sudo systemctl daemon-reload && sudo systemctl enable --now trex-cloud`. Check `sudo systemctl status trex-cloud`. Node binds only 127.0.0.1. Do not open port 8787 on a public firewall.
+5. From Windows PowerShell, use OpenSSH with verified host key: `ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 18787:127.0.0.1:8787 YOUR_USER@YOUR_STATIC_IP`. Keep this terminal open. In TREX enter http://127.0.0.1:18787, the server ID and token. Re-run the tunnel from any permitted network after a disconnect. Do not disable SSH host-key checks.
+6. Optional HTTPS: configure your own trusted TLS endpoint (e.g. Caddy reverse proxy with a valid DNS name to 127.0.0.1:8787) and firewall/access restrictions. Never expose plain HTTP on a non-loopback address. Prefer private SSH or VPN access over public exposure.
+7. Click Check egress IP to explicitly call api.ipify.org from the server; compare with the expected IP and manually check Zerodha's developer console. This test does not prove broker whitelisting, permanent allocation, or IPv6 routing.
+8. Optional second server: separate server ID, separate token, TREX_ROLE=standby. Read-only health monitoring, no state replication or automatic promotion. Never run two primary writers for one ledger. Manually reconcile and recover with operator supervision.
+## Recovery
+State, revision and receipts are in one atomically replaced ledger.json (Linux fsync). Back up when the service is stopped. Stale server.lock after an abnormal termination must be removed only after verifying no process is using the ledger; never delete it automatically. A failed persistence operation fences further writes. On network loss no write retry or automatic fallback: reconnect, check the recorded receipt and current revision. No live stops or autonomous trading are implemented.
