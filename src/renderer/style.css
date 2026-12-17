@@ -3,3 +3,5 @@
 .connect-panel{margin-bottom:14px}.connect-panel [hidden]{display:none!important}.connect-remember{display:flex;gap:8px;align-items:center;margin-top:12px}.connect-remember input{width:auto;margin:0}.connect-panel pre{max-height:240px}.connect-panel .actions input{max-width:240px;margin:0}.connect-panel #requestFields label+label{margin-top:8px}
 
 .execution-panel{margin-bottom:14px}.execution-panel #pendingPrice{max-width:240px}.execution-panel pre{max-height:200px}.execution-panel .readout{margin-top:14px}
+
+.new-panel{margin-bottom:14px}.new-panel textarea{display:block;width:100%;margin:5px 0 12px;background:#0e1014;color:var(--text);border:1px solid #454a56;border-radius:6px;padding:10px;font:inherit;resize:vertical}.new-panel pre{max-height:320px}.new-panel .toggle{display:flex;gap:8px;align-items:center;margin:8px 0}.new-panel #tomDate{max-width:240px}.new-panel #tomPick{margin-bottom:12px}

@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-alpha.5 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Alpha 0.1.0-alpha.7 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.0. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
@@ -34,3 +34,7 @@ Read-only personal Kite login using existing access token or request-token excha
 
 ## Alpha 5 — TREX Execute (paper)
 Persistent single-position order lifecycle, simulated limit entries triggered by manually supplied quotes, cancel, kill, existing protective exits, request-ID deduplication, ledger consistency checks and local transition p50/p95/p99 (last 256 samples). No broker order submissions, partial fills, liquidity modelling, margin API check, streaming feed or live reconciliation. Broker acknowledgement and execution are distinct: https://kite.trade/docs/connect/v3/orders/ . Mock engine checks ran; Electron and Windows tests pending.
+
+## Alpha 7 — Intelligence and Tomorrow
+Session-only OpenAI/Groq/Ollama credentials and model selection, opt-in fallback on rate limits or service/network errors, bounded in-memory chat context, successful response token counts, Firecrawl v2 search excerpts with URLs and retrieval times. No order tools. Cloud providers may charge; keys are not persisted. Local model must already be installed; no auto download, background task resume or cancellation. Provider APIs mocked, not live verified. Docs: https://docs.firecrawl.dev/api-reference/endpoint/search and https://docs.ollama.com/api/chat and https://console.groq.com/docs/openai .
+Tomorrow compares up to 20 manually supplied candidate scenarios, using current paper session capital/risk, estimated net reward/risk ordering, duplicate checks, local draft save/load and explicit copy to planner. No calendar validation, automated scanner, scheduling, order execution, or guaranteed profits. Independent scenarios must not be combined as simultaneous trades.
