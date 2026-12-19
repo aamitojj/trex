@@ -6,3 +6,7 @@ dist/
 cloud-data/
 cloud.env
 *.pem
+
+*.enc
+*.tmp
+cloud-backups/

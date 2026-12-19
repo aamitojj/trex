@@ -1,5 +1,5 @@
 # TREX CloudLink — personal server
-This is a single-owner remote paper engine. It does not send orders to a broker and has no broker credentials. Do not use a shared/public proxy or sell access. Confirm your own eligibility and registered static IP with Zerodha before future live integration.
+This is a single-owner remote paper engine with optional experimental live order routing and account sync. Live routing is disabled by default. Do not use a shared/public proxy or sell access. Confirm your own eligibility and registered static IP with Zerodha before enabling it.
 
 ## Linux VPS (Ubuntu/Debian, AMD64 or ARM64)
 Use an existing server that you own/control, Node.js 24, a reserved public IP, and SSH key access. No cloud resources are created by TREX.
@@ -38,3 +38,6 @@ TREX_LIVE_MAX_DAY=<maximum gross submitted rupee notional per day>
 TREX_LIVE_MAX_COUNT=<maximum orders per day, 1–100>
 ```
 Do not share credentials in chat or commit them. Restart service after rotating the short-lived access token. Only NSE/BSE MIS DAY LIMIT, manual exact confirmation, separate live token, account and margin revalidation, 60-second preview, persistent unique tag and unresolved-submission fence. No automatic exits, no automatic retry, no leverage sizing or guaranteed loss limit. Gross submission caps are not loss limits; manage positions and stop orders in official Kite, including when TREX is disconnected. Halt blocks new orders, not existing orders or positions. Cancellation only for reconciled open TREX-tagged orders. Unresolved requests may require manual broker support and offline ledger recovery; never delete ledger to bypass the fence. No automatic failover. Broker timestamps, holidays, intraday cutoff and partial fills are not automatically managed. Live server never delegates order decisions to AI. Use the separate live section in TREX after connecting the verified primary. Do not expose the server directly to public internet.
+
+## Beta 7 — TREX Identity and Cloud Sync
+The optional account-enabled server replaces shared-token CloudLink access with approved Google-authenticated device sessions. See [Identity setup](IDENTITY.md) for enrollment, workspace storage, backups, encrypted credential vault, device-bound order previews and important recovery limits. Existing legacy mode is still available only when account mode is not enabled.

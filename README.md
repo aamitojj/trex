@@ -1,8 +1,8 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Alpha 0.1.0-beta.5 is a **paper-only** prototype, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Beta 0.1.0-beta.7 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
-Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. Dependency lockfile and Windows packaging remain pending. Read-only Kite API requests and optional Windows-encrypted key storage are implemented; no live order writes or streaming quotes. Historical files can be imported locally.
+Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. GitHub Actions builds and smoke-tests unsigned Windows packages. Local Kite access is read-only; CloudLink optionally supports separately authorized experimental live routing on the private server. Historical files can be imported locally.
 
 ## Available
 Deterministic integer-paise planner, cost-adjusted sizing with no leverage assumed, session capital/risk checks, single simulated position, manually supplied ticks and exits, loss halt, watchlist, session journal, local persistence, simple red/dark desktop UI. Simulation ignores liquidity and assumes fills at manually supplied prices. Risk thresholds are not guaranteed losses; gaps may exceed them. A halted session cannot be reset through the current UI.
@@ -62,3 +62,7 @@ Optional system OpenSSH tunnel with strict host-key checking, bounded reconnect,
 
 ## Beta 6 — optional personal-server live order routing
 Experimental, disabled-by-default live NSE/BSE MIS limit order module. Direct IPv4 broker requests originate on the user-controlled primary server. Separate authorization, explicit per-order confirmation, margin and account rechecks, gross notional/count caps, durable unique tags, unknown-result fencing, manual reconciliation and cancellation. No automatic protective exits, autonomous trading, or automatic failover. No live broker credentials used in development; deployment and live acceptance pending. See docs/CLOUDLINK.md.
+
+## Beta 7 — identity, shared workspace and encrypted recovery
+
+Google desktop OAuth (PKCE, nonce, signature and pinned owner identity), recovery-token enrollment, explicit device approval/revocation and expiring sessions, encrypted Windows remembered session, automatic revision-checked shared workspace sync and explicit conflict resolution, read-only archived paper journals, optional encrypted server-side broker vault, daily encrypted backup/status and supervised workspace-only recovery. Account-enabled servers reject the legacy shared CloudLink token. Live previews are bound to the device session with authorization and halt rechecks before submission. [Identity setup and limits](docs/IDENTITY.md). No real Google credentials, VPS deployment, broker acceptance, automatic protective orders, or production readiness claimed. Existing local paper and live ledgers remain separate.
