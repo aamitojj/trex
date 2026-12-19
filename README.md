@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Beta 0.1.0-beta.8 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Beta 0.1.0-beta.9 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. GitHub Actions builds and smoke-tests unsigned Windows packages. Local Kite access is read-only; CloudLink optionally supports separately authorized experimental live routing on the private server. Historical files can be imported locally.
@@ -69,3 +69,7 @@ Google desktop OAuth (PKCE, nonce, signature and pinned owner identity), recover
 
 ## Beta 8 — Jiv Setup Assistant
 Guided local/personal-server onboarding, native Google OAuth JSON and SSH key import, independently verified host trust, read-only server preflight and IPv4 check, approved fresh Ubuntu/Debian installation with generated server encryption/recovery configuration, secure remembered connection, bounded transport recovery, account attachment, device connection-profile sharing, backup/status strip, release checks, and an offline intent-based setup helper. No paid cloud provisioning or arbitrary command agent. Existing server upgrades require supervision. [Setup guide](docs/SETUP.md). Live routing remains off by default; real Google, VPS and broker acceptance pending.
+
+## Jiv trading desk (Beta 9)
+
+The compact floating Jiv bot now switches between Trading and Setup. Collect authenticated multi-year equity candles into a resumable local archive, study complete session statistics in an analysis worker, retrieve a quote briefing, explicitly search news with Firecrawl, and transfer user-entered scenarios into the planner or Tomorrow editor. Optional desktop-only pre/after-market refresh is read-only. See [Jiv guide](docs/JIV.md) for data permissions, schedules, storage and limitations. No order submission is exposed to Jiv.
