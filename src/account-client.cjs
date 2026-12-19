@@ -15,8 +15,8 @@ async function browserLogin({open,begin,finish,timeout=300000}){
  }finally{clearTimeout(timer);srv.closeAllConnections();srv.close()}
 }
 function makeAccountClient({open,readLocal,applyLocal,loadCache=async()=>null,saveCache=async()=>{},transport=request,onChange=()=>{}}){
- let profile=null,session=null,base=null,busy=false,lastSync=null,error=null,conflicts=[],conflictContext=null,conflictDetails=null,backup=null,auto=false,remember=false,cacheKey=null;
- const view=()=>({session,configured:!!profile,url:profile?.url||'',busy,lastSync,error,conflicts,conflictDetails,backup,auto,remember});
+ let profile=null,session=null,base=null,busy=false,networkPaused=false,lastSync=null,error=null,conflicts=[],conflictContext=null,conflictDetails=null,backup=null,auto=false,remember=false,cacheKey=null;
+ const view=()=>({session,configured:!!profile,url:profile?.url||'',serverId:profile?.id||null,busy,lastSync,error,conflicts,conflictDetails,backup,auto,remember});
  const emit=()=>onChange(view());
  async function cache(){if(!remember)return;await saveCache(profile?{profile,base,cacheKey,auto}:null)}
  async function run(fn){if(busy)throw Error('Account operation already active');busy=true;error=null;emit();try{return await fn()}catch(e){error=e.message;if(e.status===401){session=null;profile=null;base=null;cacheKey=null;auto=false;await saveCache(null).catch(()=>{})}throw e}finally{busy=false;emit()}}
@@ -33,16 +33,16 @@ function makeAccountClient({open,readLocal,applyLocal,loadCache=async()=>null,sa
  if(!same(local,next.data))applyLocal(validateWorkspace(next.data),local);base=validateWorkspace(next.data);lastSync=Date.now();conflicts=[];conflictContext=null;conflictDetails=null;await cache();return view()
  }
  return {view,profile:()=>{approved();return {url:profile.url,id:profile.id,token:profile.token}},
- login:x=>run(async()=>{if(profile)throw Error('Sign out before switching servers');const url=endpoint(x.url),id=String(x.id||'');if(!/^[A-Za-z0-9_-]{16,80}$/.test(id))throw Error('Enter the verified server ID');const signed=await browserLogin({open,begin:async redirect=>{const f=await transport(url,null,'start',{redirect});if(f.serverId!==id)throw Error('Server identity mismatch');return f},finish:(f,code)=>transport(url,null,'finish',{id:f.id,state:f.state,code,label:x.label,recovery:x.recovery})});if(signed.serverId!==id||! /^[a-f0-9]{64}$/.test(signed.token||''))throw Error('Invalid sign-in response');const {token,...safe}=signed;profile={url,id,token};session=safe;cacheKey=id;remember=x.remember===true;auto=x.auto===true;lastSync=null;base=null;conflicts=[];conflictContext=null;conflictDetails=null;await cache();if(session.device.status==='approved'&&auto)await syncImpl();return view()}),
- restore:()=>run(async()=>{const c=await loadCache();if(!c)return view();const p=c.profile;if(!p||endpoint(p.url)!==p.url||! /^[a-f0-9]{64}$/.test(p.token)||c.cacheKey!==p.id)throw Error('Saved session invalid');profile=p;cacheKey=c.cacheKey;base=c.base?validateWorkspace(c.base):null;auto=c.auto===true;remember=true;await refresh();if(auto&&session.device.status==='approved')await syncImpl();return view()}),
- refresh:()=>run(async()=>{await refresh();return view()}),
+ login:x=>run(async()=>{networkPaused=false;if(profile)throw Error('Sign out before switching servers');const url=endpoint(x.url),id=String(x.id||'');if(!/^[A-Za-z0-9_-]{16,80}$/.test(id))throw Error('Enter the verified server ID');const signed=await browserLogin({open,begin:async redirect=>{const f=await transport(url,null,'start',{redirect});if(f.serverId!==id)throw Error('Server identity mismatch');return f},finish:(f,code)=>transport(url,null,'finish',{id:f.id,state:f.state,code,label:x.label,recovery:x.recovery})});if(signed.serverId!==id||! /^[a-f0-9]{64}$/.test(signed.token||''))throw Error('Invalid sign-in response');const {token,...safe}=signed;profile={url,id,token};session=safe;cacheKey=id;remember=x.remember===true;auto=x.auto===true;lastSync=null;base=null;conflicts=[];conflictContext=null;conflictDetails=null;await cache();if(session.device.status==='approved'&&auto)await syncImpl();return view()}),
+ restore:(expected,connect=true)=>run(async()=>{const c=await loadCache();if(!c)return view();const p=c.profile;if(!p||endpoint(p.url)!==p.url||! /^[a-f0-9]{64}$/.test(p.token)||c.cacheKey!==p.id)throw Error('Saved session invalid');if(expected&&(p.id!==expected.id||p.url!==expected.url))throw Error('Remembered account is for another server; sign in manually');profile=p;cacheKey=c.cacheKey;base=c.base?validateWorkspace(c.base):null;auto=c.auto===true;remember=true;networkPaused=!connect;if(!connect)return view();await refresh();if(auto&&session.device.status==='approved')await syncImpl();return view()}),
+ refresh:()=>run(async()=>{networkPaused=false;await refresh();return view()}),pauseNetwork:()=>{networkPaused=true},resumeNetwork:()=>{networkPaused=false},
  approve:id=>run(async()=>{approved();session=await req('approve',{id});return view()}),
  revoke:id=>run(async()=>{approved();const v=await req('revoke',{id});if(v.signedOut){profile=null;session=null;base=null;auto=false;await saveCache(null)}else session=v;return view()}),
  logout:()=>run(async()=>{if(profile)await req('logout');profile=null;session=null;base=null;cacheKey=null;auto=false;await saveCache(null);return view()}),
  forget:()=>run(async()=>{profile=null;session=null;base=null;cacheKey=null;auto=false;await saveCache(null);return view()}),
- sync:choice=>run(()=>syncImpl(choice)),
+ sync:choice=>run(()=>{networkPaused=false;return syncImpl(choice)}),
  setAuto:v=>run(async()=>{auto=v===true;await cache();return view()}),
- tick:async()=>{if(!busy&&profile)try{await run(async()=>{await refresh();if(auto&&session.device.status==='approved'&&!conflicts.length)await syncImpl()})}catch{}}
+ tick:async()=>{if(!busy&&profile&&!networkPaused)try{await run(async()=>{await refresh();if(auto&&session.device.status==='approved'&&!conflicts.length)await syncImpl()})}catch{}}
  }
 }
 module.exports={endpoint,request,browserLogin,makeAccountClient};
