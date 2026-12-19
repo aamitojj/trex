@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Beta 0.1.0-beta.9 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Beta 0.1.0-beta.10 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. GitHub Actions builds and smoke-tests unsigned Windows packages. Local Kite access is read-only; CloudLink optionally supports separately authorized experimental live routing on the private server. Historical files can be imported locally.
@@ -73,3 +73,7 @@ Guided local/personal-server onboarding, native Google OAuth JSON and SSH key im
 ## Jiv trading desk (Beta 9)
 
 The compact floating Jiv bot now switches between Trading and Setup. Collect authenticated multi-year equity candles into a resumable local archive, study complete session statistics in an analysis worker, retrieve a quote briefing, explicitly search news with Firecrawl, and transfer user-entered scenarios into the planner or Tomorrow editor. Optional desktop-only pre/after-market refresh is read-only. See [Jiv guide](docs/JIV.md) for data permissions, schedules, storage and limitations. No order submission is exposed to Jiv.
+
+
+## Unified Jiv workspace (Beta 10)
+The floating Assistant uses a strictly field-selected workspace hub, selected stock handoffs, local English intent routing and bounded conversation memory. It understands common stock names, misspellings, numbers written in words and follow-up study requests. Optional configured models classify uncertain questions without receiving the app's private data. Public web search yields cited extractive answers, with optional page excerpts and model synthesis using only the approved public question and retrieved source text. Every action proposal is single-use, expires after two minutes, and requires native confirmation. No Jiv route submits, cancels or modifies live orders. See [JIV-ASSISTANT](docs/JIV-ASSISTANT.md) for capability, data and safety details.

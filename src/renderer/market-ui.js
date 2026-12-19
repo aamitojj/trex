@@ -3,6 +3,7 @@
 let rows=M.demo(),stats=M.indicators(rows),cursor=rows.length-1,source='SYNTHETIC DEMO · NOT LIVE',timer=null,raf=0,importSeq=0,hover=null;
 const price=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),date=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const fmt=n=>price.format(n),time=t=>date.format(t)+' IST';
+Object.defineProperty(window,'trexStudyContext',{value:()=>({kind:source.startsWith('SYNTHETIC')?'synthetic':'imported',count:rows.length,from:rows[0]?.t,to:rows[cursor]?.t,close:rows[cursor]?.c,high:rows[cursor]?.h,low:rows[cursor]?.l,volume:rows[cursor]?.v}),writable:false});
 Object.defineProperty(window,'trexStudyData',{value:()=>({rows:rows.map(x=>({...x})),source}),writable:false});
 function stop(){if(timer!==null){clearInterval(timer);timer=null}$('replayPlayLabel').textContent='Play'}
 function status(t){$('marketStatus').textContent=t}
