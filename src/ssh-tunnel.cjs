@@ -1,8 +1,9 @@
 'use strict';
-const {spawn}=require('node:child_process'),{join}=require('node:path'),{existsSync}=require('node:fs');
+const {spawn}=require('node:child_process'),{join,isAbsolute}=require('node:path'),{existsSync}=require('node:fs');
 function sshArgs(x){
  if(!x||typeof x.host!=='string'||!/^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$/.test(x.host)||typeof x.user!=='string'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/.test(x.user)||!Number.isInteger(x.port)||x.port<1||x.port>65535||!Number.isInteger(x.localPort)||x.localPort<1024||x.localPort>65535||!Number.isInteger(x.remotePort)||x.remotePort<1024||x.remotePort>65535)throw Error('Invalid SSH host, username or port');
- return ['-F','none','-N','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','UpdateHostKeys=no','-o','ExitOnForwardFailure=yes','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','ConnectTimeout=10','-o','ForwardAgent=no','-o','PermitLocalCommand=no','-o','ProxyCommand=none','-p',String(x.port),'-L','127.0.0.1:'+x.localPort+':127.0.0.1:'+x.remotePort,'-l',x.user,x.host]
+ if(x.identityFile!==undefined&&x.identityFile!==null&&(typeof x.identityFile!=='string'||!isAbsolute(x.identityFile)||/[\x00-\x1f]/.test(x.identityFile)||x.identityFile.length>4096))throw Error('Invalid local SSH key path');
+ return [...(x.identityFile?['-i',x.identityFile,'-o','IdentitiesOnly=yes']:[]),'-F','none','-N','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','UpdateHostKeys=no','-o','ExitOnForwardFailure=yes','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','ConnectTimeout=10','-o','ForwardAgent=no','-o','PermitLocalCommand=no','-o','ProxyCommand=none','-p',String(x.port),'-L','127.0.0.1:'+x.localPort+':127.0.0.1:'+x.remotePort,'-l',x.user,x.host]
 }
 function makeTunnel({spawnSSH,schedule,cancel,clock=Date.now}){
  let child=null,timer=null,profile=null,generation=0,retries=0,state='Stopped',lastError='',started=0;

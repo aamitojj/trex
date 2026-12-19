@@ -49,3 +49,6 @@ Set a separate TREX_VAULT_KEY in the root-only service environment. Stop the ser
 ## Release tests
 
 Automated tests cover signed Google token verification (synthetic key), callback-state rejection, owner pinning, approval/revocation, legacy token denial, encrypted store tamper detection, backup authentication, multi-client merge/revision conflicts, session expiry, order preview ownership, revocation recheck and halt. No actual access tokens, Google project, broker order or VPS was used in development.
+
+## Beta 8 guided alternative
+Use the [Jiv Setup Assistant guide](SETUP.md) for native OAuth file import, fresh-server setup, host verification and remembered connections. Existing installations must not be overwritten by the fresh installer.

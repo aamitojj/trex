@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Beta 0.1.0-beta.7 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Beta 0.1.0-beta.8 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. GitHub Actions builds and smoke-tests unsigned Windows packages. Local Kite access is read-only; CloudLink optionally supports separately authorized experimental live routing on the private server. Historical files can be imported locally.
@@ -66,3 +66,6 @@ Experimental, disabled-by-default live NSE/BSE MIS limit order module. Direct IP
 ## Beta 7 — identity, shared workspace and encrypted recovery
 
 Google desktop OAuth (PKCE, nonce, signature and pinned owner identity), recovery-token enrollment, explicit device approval/revocation and expiring sessions, encrypted Windows remembered session, automatic revision-checked shared workspace sync and explicit conflict resolution, read-only archived paper journals, optional encrypted server-side broker vault, daily encrypted backup/status and supervised workspace-only recovery. Account-enabled servers reject the legacy shared CloudLink token. Live previews are bound to the device session with authorization and halt rechecks before submission. [Identity setup and limits](docs/IDENTITY.md). No real Google credentials, VPS deployment, broker acceptance, automatic protective orders, or production readiness claimed. Existing local paper and live ledgers remain separate.
+
+## Beta 8 — Jiv Setup Assistant
+Guided local/personal-server onboarding, native Google OAuth JSON and SSH key import, independently verified host trust, read-only server preflight and IPv4 check, approved fresh Ubuntu/Debian installation with generated server encryption/recovery configuration, secure remembered connection, bounded transport recovery, account attachment, device connection-profile sharing, backup/status strip, release checks, and an offline intent-based setup helper. No paid cloud provisioning or arbitrary command agent. Existing server upgrades require supervision. [Setup guide](docs/SETUP.md). Live routing remains off by default; real Google, VPS and broker acceptance pending.

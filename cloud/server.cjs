@@ -12,6 +12,7 @@ function makeHandler({engine,token,expected=[],live=null,account=null,backup=nul
  return async(req,res)=>{try{
   if(req.headers.origin||req.headers['sec-fetch-site'])return respond(res,403,{ok:false,error:'Browser access disabled'});
   if(clock()-rateStart>=1000){rateStart=clock();rateCount=0}if(++rateCount>20)return respond(res,429,{ok:false,error:'Rate limit'});
+  if(req.method==='GET'&&req.url==='/v2/setup/info'){const snap=engine.snapshot();return respond(res,200,{ok:true,data:{protocol:2,serverId:snap.serverId,role:snap.role,identity:!!account,version:require('../package.json').version}})}
   const raw=String(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1]||'';
   const acctRoute=/^\/v2\/account\/(start|finish|session|approve|revoke|logout|workspace-get|workspace-put|backup-status)$/.exec(req.url);
   if(acctRoute){if(!account)return respond(res,404,{ok:false,error:'Account sync is not configured'});const name=acctRoute[1];if(req.method!=='POST')return respond(res,405,{ok:false,error:'POST required'});const input=await body(req,name==='workspace-put'?1000000:16384);const data=name==='backup-status'?(account.auth(raw),backup?.status()||{last:null,error:'Backup destination not configured'}):await account.route(name,raw,input);return respond(res,200,{ok:true,data})}
