@@ -1,5 +1,5 @@
 # TREX | Intelligent Trading Terminal
-Original standalone rebuild. Beta 0.1.0-beta.10 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
+Original standalone rebuild. Beta 0.1.0-beta.11 is a **paper-first** prototype with optional experimental personal-server live routing, not a production trading terminal. No JivBrowser source files are transferred.
 
 ## Run
 Install Node.js 24 and npm; run `npm install`, `npm run check`, then `npm start`. Electron is pinned to 45.8.1. GitHub Actions builds and smoke-tests unsigned Windows packages. Local Kite access is read-only; CloudLink optionally supports separately authorized experimental live routing on the private server. Historical files can be imported locally.
@@ -77,3 +77,5 @@ The compact floating Jiv bot now switches between Trading and Setup. Collect aut
 
 ## Unified Jiv workspace (Beta 10)
 The floating Assistant uses a strictly field-selected workspace hub, selected stock handoffs, local English intent routing and bounded conversation memory. It understands common stock names, misspellings, numbers written in words and follow-up study requests. Optional configured models classify uncertain questions without receiving the app's private data. Public web search yields cited extractive answers, with optional page excerpts and model synthesis using only the approved public question and retrieved source text. Every action proposal is single-use, expires after two minutes, and requires native confirmation. No Jiv route submits, cancels or modifies live orders. See [JIV-ASSISTANT](docs/JIV-ASSISTANT.md) for capability, data and safety details.
+
+Beta 11 includes the Beta 10 unified assistant and a same-document navigation IPC fix; the packaged test now navigates to Watchlist before checking the shared context.
