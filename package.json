@@ -1,6 +1,6 @@
 {
   "name": "trex-terminal",
-  "version": "0.1.0-beta.8",
+  "version": "0.1.0-beta.9",
   "private": true,
   "description": "TREX paper-first trading terminal",
   "main": "src/main.cjs",
@@ -30,7 +30,8 @@
       "cloud/**/*",
       "docs/CLOUDLINK.md",
       "docs/IDENTITY.md",
-      "docs/SETUP.md"
+      "docs/SETUP.md",
+      "docs/JIV.md"
     ],
     "artifactName": "TREX-${version}-${arch}.${ext}",
     "win": {

@@ -1,0 +1,33 @@
+# Jiv trading desk — Beta 9
+
+Click the small Jiv launcher in the lower-right corner. Its Trading and Setup tabs share the same assistant; earlier guided account, server and backup controls remain available.
+
+## Study a stock
+
+1. Connect your own Kite account with historical data permission in Connect broker. Select NSE/BSE cash equity, e.g. NSE:SBIN. Jiv verifies the instrument token against the authenticated quote before calling the official historical endpoint. It does not search public sites for supposed market ticks.
+2. Select 1–10 years and daily, 15-, 5- or 1-minute interval. You can also type “study NSE:SBIN for 7 years minute” and confirm the proposed collection. Data availability varies by instrument, broker subscription, listing date, corporate actions and provider limits. Historical records are not necessarily adjusted. No derivative or expired-contract continuity support in this version.
+3. Collect charts. Jiv requests a maximum seven calendar days per call, intentionally paces requests at ~550ms after each completion, and keeps finished monthly chunks. Network/authentication/rate-limit errors pause collection; use Collect again to reuse finished chunks. A partially fetched month is not committed. Incremental refreshes fetch missing suffixes; changed tokens require new data. Empty returned months are recorded as empty, not synthetic. Data collection runs while TREX is open, not a cloud job.
+4. The archive lives under the Windows TREX application-data folder `market-history` (public market data, local JSON, 1 GB aggregate limit). It is not included in account workspace sync or offsite backup; no credentials are written there and licensing restrictions may apply to sharing historical market data. The analysis worker reads one month at a time and returns a compact summary to the desktop. Offline analysis works for existing fetched coverage. This app does not claim it downloaded any records on your behalf until it connects to your own authorized data source.
+5. Analyse displays observed date coverage, number of candles, complete/partial regular sessions, latest OHLCV, opening range, SMA20, ATR14, simple trailing 14-session RSI, average range/gap and volume. Opening-range extension counts split chronological earlier/later observations; they are not an order strategy or backtest. The sparkline shows the last 160 included historical closes. Intraday session completeness requires every expected regular-session interval aligned on the 09:15 IST grid. Nonregular candles are counted separately. A complete-looking series may still contain bad market data, split adjustments, gaps in trading days or special-session effects. No forecasts or guaranteed results.
+
+## Pre-/after-market workflow
+
+Refresh briefing combines local chart study and an authenticated broker quote with exchange timestamp and last trade time where supplied. A matching existing stream snapshot includes its local receipt age, not exchange timestamp. Quotes may be stale or reflect prior sessions, so independently verify market eligibility. No pre-open auction-specific feed or after-market order facility is asserted. A typical NSE regular window is 09:15–15:30 IST; exchange holidays, special sessions, closing auctions and BSE rule variations must be verified separately. Until 16:15 IST the default history cutoff is the prior calendar day, then the current day is requested. A weekend/holiday can legitimately return no records.
+
+Optional schedule: save the selected symbol/interval/years and enable the checkbox. While the app is running and the broker is connected, Jiv attempts one refresh/briefing in each 08:45–09:15 and 16:15–16:45 IST weekday window. Initial collection can take considerable time; later updates use cached chunks. Each attempted slot is persisted, so restart does not continually re-run it. This is a local Windows scheduler, not 24/7 cloud automation, does not verify holidays, and performs no orders. If a job pauses, explicitly retry. Disable the schedule or pause collection separately. Firecrawl and AI are never automatically invoked by this scheduler.
+
+## Research and trade preparation
+
+Find news explicitly requests a recent search by symbol through the existing configured Firecrawl key. Excerpts and supplied publication labels are unverified, show URLs and are not market data or instructions. Explain with AI explicitly sends a compact historical summary and the user's question to the configured provider (existing AI chat context may also be used). No new account credentials or paper balances are sent in that operation. User-selected provider usage may incur costs. Built-in intent guidance and historical statistics need no LLM key. Research is not model training.
+
+Jiv's local summary reads paper limits, P/L, paper position/pending state, watchlist, journal count, connection state, CloudLink receipt and latency status, and saved Tomorrow date/candidates; it is a deliberately restricted view, not arbitrary file or credential access. Local intent routing is deterministic; external AI is an optional explanation tool with no execution capability.
+
+Enter your own entry, stop, target, tick, estimated per-share cost and date in the scenario editor. Jiv uses the existing integer-paise planner and configured paper-session limits; its output is an estimate, not a price recommendation. A calculated scenario can be copied to the paper planner or Tomorrow editor. Recalculate/review before paper entry or draft save. Live review navigates to the existing CloudLink order screen, which still requires broker/IP/margin verification and explicit confirmation. Jiv cannot place, cancel, modify, auto-retry or schedule real orders; live remains disabled by default. No live order, live broker account or production server was used during development. Local calculation, worker and smoke tests do not measure exchange order latency or prove profitability.
+
+## Research references
+
+- [Kite historical candles](https://kite.trade/docs/connect/v3/historical/) — authenticated instrument token, timestamp/OHLCV and interval options.
+- [Kite rate limits and exceptions](https://kite.trade/docs/connect/v3/exceptions/) — separate quote (1/s) and historical (3/s) limits, authentication and 429 handling.
+- [Kite quote and instrument documentation](https://kite.trade/docs/connect/v3/market-quotes/) — exchange-qualified quote and timestamp fields.
+- [NSE market timing and holiday resources](https://www.nseindia.com/resources/exchange-communication-holidays) — normal-session guidance; verify the calendar and relevant circulars.
+The documentation above was retrieved using Firecrawl. Market research and deterministic observations are educational, not personalized investment advice.
