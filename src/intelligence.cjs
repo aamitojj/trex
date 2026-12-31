@@ -1,5 +1,6 @@
 'use strict';
 const W=require('./web-answer.cjs');
+const Opening=require('./opening-signals.cjs');
 function makeAI({request,clock=Date.now}){
  const endpoints={openai:'https://api.openai.com/v1/chat/completions',groq:'https://api.groq.com/openai/v1/chat/completions',ollama:'http://127.0.0.1:11434/api/chat'};
  let providers=[],fireKey='',history=[],sources=[],busy=false,trace=[],usage={},webLast=null;
@@ -21,7 +22,14 @@ function makeAI({request,clock=Date.now}){
  const messages=[system,...history.slice(-6),{role:'user',content:prompt+evidence}];
  for(const p of allowed){add('Trying '+p.id+' / '+p.model);try{const body=p.id==='ollama'?{model:p.model,messages,stream:false,options:{num_predict:1024}}:{model:p.model,messages,max_completion_tokens:1024,stream:false};const j=await request(endpoints[p.id],p.key,body);const answer=clean(p.id==='ollama'?j.message?.content:j.choices?.[0]?.message?.content,12000);if(!answer)throw Error('Empty response');const inp=p.id==='ollama'?j.prompt_eval_count:j.usage?.prompt_tokens,out=p.id==='ollama'?j.eval_count:j.usage?.completion_tokens;const u=usage[p.id]||{requests:0,input:0,output:0,unknown:0};u.requests++;if(Number.isSafeInteger(inp)&&inp>=0&&Number.isSafeInteger(out)&&out>=0){u.input+=inp;u.output+=out}else u.unknown++;usage[p.id]=u;history.push({role:'user',content:prompt},{role:'assistant',content:answer});history=history.slice(-12);add('Completed with '+p.id);return {answer,provider:p.id,model:p.model,usage:u};}catch(e){const code=e.status;add(p.id+' failed'+(Number.isInteger(code)?' (HTTP '+code+')':''));if(![429,500,502,503,504,408].includes(code))throw Error(p.id+' request failed; check model and credentials.');}}
  throw Error('Configured providers unavailable; try again later.');})}
- return {configure,status,search,chat,interpret,answerQuestion,webAnswer,webResult:()=>webLast,clear:()=>{if(busy)throw Error('Research is running');history=[];sources=[];trace=[];webLast=null;return status()}};
+ // New: opening signal evaluation for BANKBARODA (paper only)
+ function openingSignal(ctx){
+   add('Evaluating BANKBARODA opening context');
+   const result = Opening.evaluate(ctx);
+   add(result.decision + ': ' + result.reason);
+   return result;
+ }
+ return {configure,status,search,chat,interpret,answerQuestion,webAnswer,webResult:()=>webLast,openingSignal,clear:()=>{if(busy)throw Error('Research is running');history=[];sources=[];trace=[];webLast=null;return status()}};
 }
 async function request(url,key,body){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(30000)});}catch{throw Object.assign(Error('Network or timeout'),{status:408})}if(!r.ok)throw Object.assign(Error('Provider HTTP error'),{status:r.status});const t=await r.text();if(t.length>2000000)throw Error('Response too large');return JSON.parse(t)}
 module.exports={makeAI,request};
